@@ -239,7 +239,7 @@ hermes plugins remove  agnes     # 连目录一起删
 
 ## 附录 A：文件清单与校验和
 
-安装完在 `$HH/plugins/agnes/` 下应恰好是这 5 个文件（含仓库根 `README.md` / `.gitignore` / `.gitattributes`） + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
+安装完在 `$HH/plugins/agnes/` 下应恰好是这 6 个文件（含仓库根 `README.md` / `.gitignore` / `.gitattributes`） + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
@@ -248,6 +248,7 @@ hermes plugins remove  agnes     # 连目录一起删
 | `README.md` | 748 | `8824424ab0a376c63fc918d88d89d71099fd18207ff8689adc0f445342a5735f` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
+| `AGENTS.md` | 1326 | `057d373cc48134e40788fd450f98d33ebf0c9e2f688a364a3b766050179a9ef3` |
 
 自查（可选）：
 
