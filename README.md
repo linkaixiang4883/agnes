@@ -20,4 +20,4 @@ hermes plugins install linkaixiang4883/agnes --enable
 
 ## 版本
 
-当前 `1.1.1`。状态数据写在 `$HERMES_HOME/plugin-data/agnes/`，不写插件目录。
+当前 `1.1.2`。状态数据写在 `$HERMES_HOME/plugin-data/agnes/`，不写插件目录。

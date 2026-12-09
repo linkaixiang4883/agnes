@@ -5,7 +5,7 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.1.1`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
+| 包版本 | `1.1.2`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
 | 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/model-providers/agnes/`，升级时删掉旧的 |
 | 插件身份 | `name: agnes`、`kind: model-provider`、声明 `requires_hermes: ">=0.23.1"` |
@@ -99,7 +99,7 @@ hermes plugins install "file://C:/path/to/agnes" --enable
 没有 `git` / 完全离线时：
 
 ```bash
-mkdir -p "$HH/plugins" && cp -r <本目录> "$HH/plugins/agnes"
+mkdir -p "$HH/plugins" && tar -C "<本目录>" --exclude=.git --exclude=data --exclude=__pycache__ -cf - . | tar -C "$HH/plugins/agnes" -xf -
 ```
 
 ⚠️ 目标目录名必须是 **`agnes`**（= `plugin.yaml` 的 `name`）。
@@ -149,7 +149,7 @@ hermes plugins enable agnes       # 若 §3.1 已带 --enable 则会提示已启
 ### 5.1 清单与契约
 
 ```bash
-hermes plugins list | grep -i agnes                 # 期望：enabled，版本 1.1.1
+hermes plugins list | grep -i agnes                 # 期望：enabled，版本 1.1.2
 hermes plugins validate "$HH/plugins/agnes"          # 期望：Validation passed；1.1.1 起不再有 private core imports 警告
 hermes plugins doctor  "$HH/plugins/agnes"           # 期望：OK: runtime discovery, manifest parsing, import, and registration passed
 ```
@@ -169,7 +169,9 @@ import importlib.util, pathlib, sys
 HH = pathlib.Path(sys.argv[1])          # 由外层命令传入 $HH
 sys.path.insert(0, str(HH / "hermes-agent"))
 spec_path = HH / "plugins" / "agnes" / "__init__.py"      # 扁平安装（hermes plugins install 的落点）
-assert spec_path.is_file(), "未装在 $HH/plugins/agnes/__init__.py（旧分类布局请先 hermes plugins remove agnes，再按 §3.1 重装，见 §6）"
+if not spec_path.is_file():
+    cand = sorted((HH / "plugins").glob("**/agnes/__init__.py"))
+    assert cand, "未找到 agnes/__init__.py；旧分类布局请先 hermes plugins remove agnes，再按 §3.1 重装"
     spec_path = cand[0]
 spec = importlib.util.spec_from_file_location("p", spec_path)
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
@@ -192,7 +194,7 @@ PYEOF
 ### 5.3 重启后确认（等用户确认已重启再跑）
 
 ```bash
-hermes plugins show agnes | grep -E 'Status|Version'   # 期望 Status: enabled、Version: 1.1.1（plugins list 里 agnes / agnes-image / agnes-video 会一起命中）
+hermes plugins show agnes | grep -E 'Status|Version'   # 期望 Status: enabled、Version: 1.1.2（plugins list 里 agnes / agnes-image / agnes-video 会一起命中）
 ```
 
 
@@ -241,11 +243,11 @@ hermes plugins remove  agnes     # 连目录一起删
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 6536 | `23f89b7cc4ff053a27ef4e08750a59cb238833fbc71431944d1adafcb0eb777e` |
-| `plugin.yaml` | 924 | `17e8c3ff3c69e3df18f37d4823930b66354dce34b2b0b0e1f75a35ffaf75a7f4` |
-| `README.md` | 823 | `b3b326c9db1ac2347e17251f5ac76a91d2ae8273e02877fd678feb1f1104ae46` |
+| `plugin.yaml` | 924 | `da62a2189e5a633d82549bbb7342922bbbe4dd414614a4dbe0c7690151d6ce10` |
+| `README.md` | 823 | `776d512d8e01f51290b19c100aa3e8d52a77ded6710fe52bc205fa4fe9f2d147` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 1326 | `057d373cc48134e40788fd450f98d33ebf0c9e2f688a364a3b766050179a9ef3` |
+| `AGENTS.md` | 1619 | `244ae842a8e40375297c9484400c78fb68e52292c66abe0745e7903736ea0af0` |
 
 自查（可选）：
 

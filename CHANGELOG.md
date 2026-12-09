@@ -4,7 +4,7 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)；**版本真源是 `plugin.yaml` 的 `version`**，本文件与它同步。
 小节标题保持英文（Added / Changed / Fixed / Removed / Security），条目用中文。
 
-## [Unreleased]
+## [1.1.2] - 2026-12-09
 
 ### Changed
 - 说明书：安装路径跟随扁平化（`agnes/`）；非交互式切换改为 `hermes config set model.provider agnes`（`hermes model` 没有位置参数）。
@@ -12,7 +12,7 @@
 - 代码注释：技术债说明按 2026-11-16 复核结论改写（v0.23.1 已提供 `provider_overlay` / `static_models` 正式面）。
 
 ### Added
-- 说明书：披露「import 时向 `HERMES_OVERLAYS` / `_PROVIDER_MODELS` 注入」这条已知技术债，并说明 `validate` 的 `⚠ private core imports` 属预期。
+- 1.1.0 及以前：说明书披露「import 时向 `HERMES_OVERLAYS` / `_PROVIDER_MODELS` 注入」这条已知技术债，并说明 `validate` 的 `⚠ private core imports` 属预期；1.1.1 已移除，见下。
 - 新增本 `CHANGELOG.md`。
 
 ## [1.1.1] - 2026-12-09
