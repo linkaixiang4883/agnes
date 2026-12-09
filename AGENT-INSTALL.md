@@ -5,10 +5,10 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.1.0`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
+| 包版本 | `1.1.1`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
 | 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/model-providers/agnes/`，升级时删掉旧的 |
-| 插件身份 | `name: agnes`、`kind: model-provider`、声明 `requires_hermes: ">=0.21.6"` |
+| 插件身份 | `name: agnes`、`kind: model-provider`、声明 `requires_hermes: ">=0.23.1"` |
 | 注册的 provider | **两个**（一个插件注册两个 provider，形态同内置 `opencode-zen`）：`agnes`（国际站 apihub.agnes-ai.com / `AGNES_API_KEY`）与 `agnes-cn`（国内站 api.agnes-ai.cn / `AGNES_CN_API_KEY`） |
 | 派生目标 | 无。没有桌面半、没有仪表盘页、不建数据库、不写任何状态文件 |
 
@@ -23,9 +23,8 @@
 **不做什么**（避免 agent 自己脑补）：
 
  - 不修改 Hermes 源码文件、不改 `config.yaml`、不动 `auth.json`。
- - 但 import 时会往核心的 `hermes_cli.providers.HERMES_OVERLAYS` 与 `hermes_cli.models._PROVIDER_MODELS` 两个模块级 dict 注入条目（v0.19 时代的老 workaround，只改内存不落盘）—— 这就是 §5.1 那条 `⚠ private core imports` 的来源，属已知技术债。
-- 不读写任何 Hermes 内部数据库；只在 `import` 时往 `agent.model_metadata` 的上下文缓存里写几条
-  `(model, base_url) → context_window`（幂等，`save_context_length`；失败静默忽略）。
+ - 1.1.1 起只使用公开声明面 `ProviderProfile.static_models` / `provider_overlay`；不再 import `hermes_cli` 私有模块，也不再写核心 dict 或 `save_context_length` 缓存。
+- 不读写任何 Hermes 内部数据库。
  - 不发遥测、不上传任何数据；插件本身不读 key —— 凭据由 Hermes 框架按 profile 声明的 `env_vars` 从环境变量或凭据池解析（§2.2），key 不打印、不落盘、不进日志。
 
 > **为什么"一个插件两个 provider"**：Hermes **没有** variant / 子选择概念，多区域只能靠
@@ -46,7 +45,7 @@ HH="$(dirname "$(hermes config path)")" && echo "$HH"
 
 | # | 检查 | 命令 | 期望 |
 |---|---|---|---|
-| 1 | Hermes ≥ 0.21.6 | `hermes --version` | 版本号 ≥ 0.21.6（`plugin.yaml` 里有 `requires_hermes`，不满足会被**干净跳过**） |
+| 1 | Hermes ≥ 0.23.1 | `hermes --version` | 版本号 ≥ 0.23.1（`plugin.yaml` 里有 `requires_hermes`，不满足会被**干净跳过**） |
 | 2 | `git` 可用 | `git --version` | 有输出（§3.1 需要；没有就走 §3.2 手工复制） |
 | 3 | 插件目录可写 | `[ -w "$HH/plugins" ] && echo writable \|\| echo "NOT writable"` | `writable` |
 | 4 | **API key** | 见 §2.2 | 至少有一把（国际站 / 国内站） |
@@ -150,14 +149,12 @@ hermes plugins enable agnes       # 若 §3.1 已带 --enable 则会提示已启
 ### 5.1 清单与契约
 
 ```bash
-hermes plugins list | grep -i agnes                 # 期望：enabled，版本 1.1.0
-hermes plugins validate "$HH/plugins/agnes"          # 期望：末行 Validation passed（另会打一条 ⚠ private core imports，见下）
+hermes plugins list | grep -i agnes                 # 期望：enabled，版本 1.1.1
+hermes plugins validate "$HH/plugins/agnes"          # 期望：Validation passed；1.1.1 起不再有 private core imports 警告
 hermes plugins doctor  "$HH/plugins/agnes"           # 期望：OK: runtime discovery, manifest parsing, import, and registration passed
 ```
 
-> 那条 `⚠ private core imports` 列出 `__init__.py` 里的核心私有符号（`agent.model_metadata.save_context_length`、
-> `hermes_cli.providers.HERMES_OVERLAYS`、`hermes_cli.providers.HermesOverlay`、`hermes_cli.models._PROVIDER_MODELS`），
-> 是已知技术债，不影响 `Validation passed`；不要为此改插件源码或删注入（见 §1 与 §8 红线）。
+> 1.1.1 起 `validate` 不再出现 `⚠ private core imports`；如果还看到，说明装的是旧版，按 §3.1 重装。
 
 ### 5.2 注册自检（最硬的一条：直接断言"两个 provider 都注册了"）
 
@@ -195,7 +192,7 @@ PYEOF
 ### 5.3 重启后确认（等用户确认已重启再跑）
 
 ```bash
-hermes plugins show agnes | grep -E 'Status|Version'   # 期望 Status: enabled、Version: 1.1.0（plugins list 里 agnes / agnes-image / agnes-video 会一起命中）
+hermes plugins show agnes | grep -E 'Status|Version'   # 期望 Status: enabled、Version: 1.1.1（plugins list 里 agnes / agnes-image / agnes-video 会一起命中）
 ```
 
 
@@ -205,7 +202,7 @@ hermes plugins show agnes | grep -E 'Status|Version'   # 期望 Status: enabled�
 |---|---|---|
 | `hermes plugins list` 里**根本没有** `agnes` | 没装进去 / 目录名不对 | 确认 `$HH/plugins/agnes/plugin.yaml` 存在；目录名必须是 `agnes`（旧的分类布局已废弃，装错就删掉重装） |
 | 显示 `disabled` 或缺 `enabled` | 白名单没写 | `hermes plugins enable agnes`（`config.yaml` 是安全敏感文件，**不要**手工改，用 CLI） |
-| 显示 `requires hermes >=0.21.6, running X.Y.Z` + `0 tool(s), 0 hook(s)` | 版本门控**干净跳过**（无 traceback） | 升级 Hermes；或按 §3.1 装匹配的旧版本插件 |
+| 显示 `requires hermes >=0.23.1, running X.Y.Z` + `0 tool(s), 0 hook(s)` | 版本门控**干净跳过**（无 traceback） | 升级 Hermes；或按 §3.1 装匹配的旧版本插件 |
 | `doctor` 报 `import` 失败 | 依赖符号变动 / 包不完整 | 贴出报错全文；确认 `providers.register_provider` 与 `providers.base.ProviderProfile` 在 v0.21.6 起存在 |
 | 重启后验收 §5.2 过了、但功能仍不可用 | key 没填 / 填错站点 | 回 §3.3 检查（只查非空，别打印值）；只用一家时另一把留空即可（插件不会因为缺 key 而加载失败，只是那个 provider 用不了） |
 | 装完目录在 `plugins/model-providers/agnes/`（旧布局） | 2026-11 之前的老装法，或手抄了分类路径 | 删掉重装：`hermes plugins remove agnes` 后按 §3.1 装；新装一律落在 `plugins/agnes/` |
@@ -243,9 +240,9 @@ hermes plugins remove  agnes     # 连目录一起删
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
-| `__init__.py` | 8415 | `52b5be6be003fe3384c102d1172860ae4259c5c62c7f84eea588a9850f949f57` |
-| `plugin.yaml` | 1329 | `062512450607945d0ec0956c0bcd1369205ff3abb726a9d54cbfc39d5aacbcac` |
-| `README.md` | 748 | `8824424ab0a376c63fc918d88d89d71099fd18207ff8689adc0f445342a5735f` |
+| `__init__.py` | 6536 | `23f89b7cc4ff053a27ef4e08750a59cb238833fbc71431944d1adafcb0eb777e` |
+| `plugin.yaml` | 924 | `17e8c3ff3c69e3df18f37d4823930b66354dce34b2b0b0e1f75a35ffaf75a7f4` |
+| `README.md` | 823 | `b3b326c9db1ac2347e17251f5ac76a91d2ae8273e02877fd678feb1f1104ae46` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
 | `AGENTS.md` | 1326 | `057d373cc48134e40788fd450f98d33ebf0c9e2f688a364a3b766050179a9ef3` |

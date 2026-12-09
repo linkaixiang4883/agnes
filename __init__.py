@@ -47,14 +47,6 @@ FALLBACK_MODELS: Tuple[str, ...] = (
     "agnes-3.0-pro",
 )
 
-# 上下文窗口 → 同时喂给 model_capabilities（正式声明面）与 save_context_length（老缓存）
-CONTEXT_LENGTHS: Dict[str, int] = {
-    "agnes-3.0-flash": 512_000,
-    "agnes-2.5-flash": 512_000,
-    "agnes-2.5-pro": 1_000_000,
-}
-
-
 def _model_capabilities() -> Dict[str, Dict[str, Any]]:
     """每个 provider 各拿一份**独立的** dict（避免两个 profile 共享可变对象）。"""
     return {
@@ -102,6 +94,13 @@ agnes_intl = AgnesProfile(
     supports_vision=True,
     supports_health_check=True,
     fallback_models=FALLBACK_MODELS,
+    static_models=FALLBACK_MODELS,
+    provider_overlay={
+        "transport": "openai_chat",
+        "auth_type": "api_key",
+        "extra_env_vars": ("AGNES_API_KEY",),
+        "base_url_override": "https://apihub.agnes-ai.com/v1",
+    },
     model_capabilities=_model_capabilities(),
 )
 
@@ -118,57 +117,16 @@ agnes_cn = AgnesProfile(
     supports_vision=True,
     supports_health_check=True,
     fallback_models=FALLBACK_MODELS,
+    static_models=FALLBACK_MODELS,
+    provider_overlay={
+        "transport": "openai_chat",
+        "auth_type": "api_key",
+        "extra_env_vars": ("AGNES_CN_API_KEY",),
+        "base_url_override": "https://api.agnes-ai.cn/v1",
+    },
+    overlay_aliases=("agnes-ai", "agnes_ai", "sapiens"),
     model_capabilities=_model_capabilities(),
 )
 
 register_provider(agnes_intl)
 register_provider(agnes_cn)
-
-_PROFILES = (agnes_intl, agnes_cn)
-
-
-# ── 老缓存注入（保底；正式声明面是上面的 model_capabilities）───────────
-# 写进 model_metadata 的持久缓存，按 (model, base_url) 记；两家 base_url 不同，各写一遍。
-try:
-    from agent.model_metadata import save_context_length
-
-    for _profile in _PROFILES:
-        for _model_id, _ctx_len in CONTEXT_LENGTHS.items():
-            save_context_length(_model_id, _profile.base_url, _ctx_len)
-except Exception:
-    pass
-
-
-# ── 核心注册表补丁（技术债，待上游提供正式面后移除）────────────────────
-# 背景：Hermes v0.19 的 resolve_provider_full() / validate_requested_model() 曾只读
-# HERMES_OVERLAYS 与 _PROVIDER_MODELS 两个模块级 dict，plugin 注册系统不碰它们。
-# 技术债（2026-11-16 复核）：v0.23.1 已提供正式面 —— ProviderProfile.static_models（并入目录）
-# 与 ProviderProfile.provider_overlay（并入 hermes_overlays()）；本段直接注入是 v0.19 时代的老
-# workaround，validate 会按 catalog rule 9 报 ⚠ private core imports，待对比实测通过后移除。
-def _inject_into_hermes_registries() -> None:
-    for profile in _PROFILES:
-        # 1. HERMES_OVERLAYS — resolve_provider_full() 认得这个 provider
-        try:
-            from hermes_cli.providers import HERMES_OVERLAYS, HermesOverlay
-
-            if profile.name not in HERMES_OVERLAYS:
-                HERMES_OVERLAYS[profile.name] = HermesOverlay(
-                    transport="openai_chat",
-                    auth_type="api_key",
-                    extra_env_vars=tuple(profile.env_vars),
-                    base_url_override=profile.base_url,
-                )
-        except Exception:
-            pass
-
-        # 2. _PROVIDER_MODELS — 静态目录校验的兜底清单
-        try:
-            from hermes_cli.models import _PROVIDER_MODELS
-
-            if profile.name not in _PROVIDER_MODELS:
-                _PROVIDER_MODELS[profile.name] = list(profile.fallback_models)
-        except Exception:
-            pass
-
-
-_inject_into_hermes_registries()

@@ -15,6 +15,12 @@
 - 说明书：披露「import 时向 `HERMES_OVERLAYS` / `_PROVIDER_MODELS` 注入」这条已知技术债，并说明 `validate` 的 `⚠ private core imports` 属预期。
 - 新增本 `CHANGELOG.md`。
 
+## [1.1.1] - 2026-12-09
+
+### Changed
+
+- **公开面迁移**：改用 `ProviderProfile.static_models` / `provider_overlay`，删除 `HERMES_OVERLAYS` / `_PROVIDER_MODELS` 注入、`save_context_length` 写入与 `hermes_cli.*` 私有 import；`requires_hermes` 提到 `>=0.23.1`。`validate` 不再报 private core imports。
+
 ## [1.1.0] - 2026-10-17
 
 ### Changed
