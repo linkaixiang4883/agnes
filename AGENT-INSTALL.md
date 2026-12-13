@@ -5,7 +5,7 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.1.2`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
+| 包版本 | `1.1.3`（与本仓库 `agnes/` 当前文件逐字节一致，sha256 见附录 A） |
 | 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/model-providers/agnes/`，升级时删掉旧的 |
 | 插件身份 | `name: agnes`、`kind: model-provider`、声明 `requires_hermes: ">=0.23.1"` |
@@ -243,11 +243,11 @@ hermes plugins remove  agnes     # 连目录一起删
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 6536 | `23f89b7cc4ff053a27ef4e08750a59cb238833fbc71431944d1adafcb0eb777e` |
-| `plugin.yaml` | 924 | `da62a2189e5a633d82549bbb7342922bbbe4dd414614a4dbe0c7690151d6ce10` |
-| `README.md` | 823 | `776d512d8e01f51290b19c100aa3e8d52a77ded6710fe52bc205fa4fe9f2d147` |
+| `plugin.yaml` | 924 | `1df0808e9c0b850dd25ea4561d3a81008d87004029e679e991c96969a1c38fc9` |
+| `README.md` | 813 | `435c86ad614a8863a13c6cbf8cb7f702331045175c6bae2a0916cd76fddfcbef` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 1619 | `244ae842a8e40375297c9484400c78fb68e52292c66abe0745e7903736ea0af0` |
+| `AGENTS.md` | 3016 | `7fd446b7b1e10fa6541d7105af29e93c7d9bcfb33a7cfea9d43751810229ba5f` |
 
 自查（可选）：
 
