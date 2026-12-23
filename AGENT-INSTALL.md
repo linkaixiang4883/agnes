@@ -247,7 +247,7 @@ hermes plugins remove  agnes     # 连目录一起删
 | `README.md` | 813 | `435c86ad614a8863a13c6cbf8cb7f702331045175c6bae2a0916cd76fddfcbef` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 3016 | `7fd446b7b1e10fa6541d7105af29e93c7d9bcfb33a7cfea9d43751810229ba5f` |
+| `AGENTS.md` | 4116 | `199479a0c557beb1e4fe6bcabc48109695bb1745589b1a498060adfec0ac8f0b` |
 
 自查（可选）：
 
