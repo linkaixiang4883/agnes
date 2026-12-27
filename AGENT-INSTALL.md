@@ -245,7 +245,7 @@ hermes plugins remove  agnes     # 连目录一起删
 | `__init__.py` | 6536 | `23f89b7cc4ff053a27ef4e08750a59cb238833fbc71431944d1adafcb0eb777e` |
 | `plugin.yaml` | 937 | `31981d94935bbec45f50def05c686fd0a975fe2ec0eeba667861ca40f7344c08` |
 | `README.md` | 813 | `435c86ad614a8863a13c6cbf8cb7f702331045175c6bae2a0916cd76fddfcbef` |
-| `LICENSE` | 1068 | `96f3a1b1f03cc6d726478981328046fba99ede4d31a27fac0db9c66bb8b2323d` |
+| `LICENSE` | 1072 | `fabba658a257662ac24e4dcd12ef5aa7fe947b81595098efd6f88242dc730de9` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
 | `AGENTS.md` | 4116 | `199479a0c557beb1e4fe6bcabc48109695bb1745589b1a498060adfec0ac8f0b` |
