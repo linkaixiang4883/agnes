@@ -4,11 +4,16 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)；**版本真源是 `plugin.yaml` 的 `version`**，本文件与它同步。
 小节标题保持英文（Added / Changed / Fixed / Removed / Security），条目用中文。
 
-## [Unreleased]
+## [1.2.0] - 2027-01-02
+
+### Changed
+
+- 文档：README / AGENTS / AGENT-INSTALL 精简为可执行 / 用户视角说明（徽章、脱敏、去重复）。
 
 ### Added
 
 - 添加 MIT 许可证：仓库根 `LICENSE`，`plugin.yaml` 增加 `license: MIT`。
+- 适配新模型 `agnes-3.1-flash`（1,048,576 上下文 / 65,536 输出；支持 vision / tools / reasoning；官方文档 2026-12-31）：加入 `fallback_models` / `static_models` 与 `model_capabilities`。
 
 ## [1.1.3] - 2026-12-13
 

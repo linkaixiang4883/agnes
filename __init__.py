@@ -10,7 +10,8 @@
 
 两家除 base_url / key / 名称与别名外**完全一致**（同一套模型、同样的能力与参数），故共享一个基类。
 
-Models（两家一致，2026-10-17 抓官方文档 + /v1/models 实测）:
+Models（两家一致，2026-10-17 抓官方文档 + 2026-12-31 复核 /v1/models 与官方文档）:
+  - ``agnes-3.1-flash``   1,048,576 ctx / 65,536 out — 最新，reasoning（none/low/high/xhigh），限量开放（以账户 /v1/models 为准）
   - ``agnes-3.0-flash``      512K ctx / 65,536 out — 免费促销中
   - ``agnes-2.5-flash``      512K ctx / 65.5K  out — 免费促销中
   - ``agnes-2.5-pro``          1M ctx / 65,536 out — reasoning，付费
@@ -40,6 +41,7 @@ from providers.base import ProviderProfile
 
 # ── 两家共享的数据（一处维护，两个 provider 都用）─────────────────────
 FALLBACK_MODELS: Tuple[str, ...] = (
+    "agnes-3.1-flash",
     "agnes-3.0-flash",
     "agnes-2.5-flash",
     "agnes-2.5-pro",
@@ -50,6 +52,10 @@ FALLBACK_MODELS: Tuple[str, ...] = (
 def _model_capabilities() -> Dict[str, Dict[str, Any]]:
     """每个 provider 各拿一份**独立的** dict（避免两个 profile 共享可变对象）。"""
     return {
+        "agnes-3.1-flash": {
+            "context_window": 1_048_576, "supports_vision": True, "supports_tools": True,
+            "supports_reasoning": True,
+        },
         "agnes-3.0-flash": {"context_window": 512_000, "supports_vision": True, "supports_tools": True},
         "agnes-2.5-flash": {"context_window": 512_000, "supports_vision": True, "supports_tools": True},
         "agnes-2.5-pro": {
@@ -86,7 +92,7 @@ class AgnesProfile(ProviderProfile):
 agnes_intl = AgnesProfile(
     name="agnes",
     display_name="Agnes AI (Intl)",
-    description="Agnes AI Intl international endpoint (Sapiens AI) — agnes-3.0-flash / agnes-2.5-flash (512K ctx, 免费) + agnes-2.5-pro (1M ctx, reasoning)；vision & tools",
+    description="Agnes AI Intl international endpoint (Sapiens AI) — agnes-3.1-flash (1M ctx, 最新) / agnes-3.0-flash / agnes-2.5-flash (512K ctx, 免费) + agnes-2.5-pro (1M ctx, reasoning)；vision & tools",
     signup_url="https://agnes-ai.com/",
     env_vars=("AGNES_API_KEY",),
     base_url="https://apihub.agnes-ai.com/v1",
@@ -109,7 +115,7 @@ agnes_cn = AgnesProfile(
     # 历史别名：国内站这一支早先是独立插件 ``agnes-cn``（v1.3.3），1.1.0 合并进本插件；``agnes-ai`` / ``agnes_ai`` / ``sapiens`` 是更早期配置里出现过的 provider id，保留为别名以免旧配置失效
     aliases=("agnes-ai", "agnes_ai", "sapiens"),
     display_name="Agnes AI (CN)",
-    description="Agnes AI CN domestic endpoint (Sapiens AI) — agnes-3.0-flash / agnes-2.5-flash (512K ctx, 免费) + agnes-2.5-pro (1M ctx, reasoning)；vision & tools",
+    description="Agnes AI CN domestic endpoint (Sapiens AI) — agnes-3.1-flash (1M ctx, 最新) / agnes-3.0-flash / agnes-2.5-flash (512K ctx, 免费) + agnes-2.5-pro (1M ctx, reasoning)；vision & tools",
     signup_url="https://platform.agnes-ai.cn/",
     env_vars=("AGNES_CN_API_KEY",),
     base_url="https://api.agnes-ai.cn/v1",
