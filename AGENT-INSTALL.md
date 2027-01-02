@@ -5,10 +5,10 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.2.0`（sha256 见附录 A） |
+| 包版本 | `1.3.0`（sha256 见附录 A） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes/`（旧布局 `plugins/model-providers/agnes/` 请删掉） |
-| 插件身份 | `kind: model-provider`，`requires_hermes: ">=0.23.1"`，注册两个 provider：`agnes`（国际站）与 `agnes-cn`（国内站） |
-| 需要人做的事 | 把 key 填进 `$HH/.env`；重启桌面 App / gateway / dashboard |
+| 插件身份 | `kind: model-provider`，`requires_hermes: ">=1.1.0"`，注册两个 provider：`agnes`（国际站）与 `agnes-cn`（国内站） |
+| 需要人做的事 | 把 key 填进 `$HH/.env`；重启桌面 App / gateway（含 Webapp） |
 | 数据 | 无状态文件、不写插件目录 |
 
 ## 1. 概述
@@ -19,7 +19,7 @@ Agnes AI 的**文本模型 provider**，一次提供国际站与国内站两个�
 
 ## 2. 前置条件
 
-- Hermes `>=0.23.1`（`hermes --version`；不满足会被干净跳过）。
+- Hermes `>=1.1.0`（SDK；`hermes --version`，不满足会被干净跳过）。
 - `git` 可用（Git 安装用；没有就走 §3 手工复制）。
 - 至少有一把 key（只用一家就填一把）：
 
@@ -45,7 +45,7 @@ hermes plugins install linkaixiang4883/agnes --enable
 
 - 本地源码（仓库根）：`hermes plugins install "file://$PWD" --enable`（Windows 用 `file://<盘符>:/<路径>`（`file://` 后保留两斜杠））。
 - 离线：复制本目录到 `$HH/plugins/agnes/`（排除 `.git` / `data` / `__pycache__`），再 `hermes plugins enable agnes`。
-- 请用户重启承载进程（桌面 App / `hermes gateway run` / `hermes dashboard`）；agent 不要替用户重启。
+- 请用户重启承载进程（桌面 App / `hermes gateway run` / Webapp）；agent 不要替用户重启。
 
 ## 4. 使用
 
@@ -56,7 +56,7 @@ hermes plugins install linkaixiang4883/agnes --enable
 ### 5.1 清单与门禁
 
 ```bash
-hermes plugins list | grep -i agnes            # 期望 enabled，版本 1.2.0
+hermes plugins list | grep -i agnes            # 期望 enabled，版本 1.3.0
 hermes plugins validate "$HH/plugins/agnes"    # 期望 Validation passed.
 hermes plugins doctor "$HH/plugins/agnes"      # 期望 OK: runtime discovery, manifest parsing, import, and registration passed
 ```
@@ -70,22 +70,25 @@ HH = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(HH / "hermes-agent"))
 p = HH / "plugins" / "agnes" / "__init__.py"
 assert p.is_file(), f"缺 {p}"
 spec = importlib.util.spec_from_file_location("p", p); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-from providers import get_provider_profile
+from hermes_sdk.testing import FakeServices
+fake = FakeServices(); svcs = fake.to_services()
+profiles = {pr.name: pr for pr in (factory(svcs) for factory in mod.plugin.model_factories)}
 for name, base, env in [("agnes", "https://apihub.agnes-ai.com/v1", "AGNES_API_KEY"),
                         ("agnes-cn", "https://api.agnes-ai.cn/v1", "AGNES_CN_API_KEY")]:
-    pr = get_provider_profile(name)
-    assert pr is not None, f"{name} 没注册上"
+    assert name in profiles, f"{name} 没注册上"
+    pr = profiles[name]
     assert pr.base_url == base, f"{name} base_url={pr.base_url}"
     assert tuple(pr.env_vars) == (env,), f"{name} env_vars={pr.env_vars}"
     assert pr.model_capabilities["agnes-3.1-flash"]["context_window"] == 1_048_576, f"{name} agnes-3.1-flash ctx"
     print(f"✅ {name}: {pr.base_url} env={env}")
 print("OK: 两个 provider 均注册")
+fake.dispose()
 PY
 ```
 
 ### 5.3 重启后确认
 
-`hermes plugins show agnes | grep -E 'Status|Version'` → `Status: enabled`、`Version: 1.2.0`。再实际发一次聊天确认 key 可用（模型按用户套餐选择）。
+`hermes plugins show agnes | grep -E '^agnes v|Status:'` → `agnes v1.3.0`、`Status: enabled`。再实际发一次聊天确认 key 可用（模型按用户套餐选择）。
 
 ## 6. 故障对照
 
@@ -93,9 +96,9 @@ PY
 |---|---|
 | `plugins list` 没有 `agnes` | 确认目录名是 `agnes`、`$HH/plugins/agnes/plugin.yaml` 存在；旧分类布局删掉重装 |
 | 显示 `disabled` | `hermes plugins enable agnes`（用 CLI，别手编 `config.yaml`） |
-| 版本门控 `requires hermes >=0.23.1` | 升级 Hermes；或装匹配的旧版本 |
+| 版本门控 `requires hermes >=1.1.0` | 升级 Hermes；或装匹配的旧版本 |
 | 重启后注册过了但聊天鉴权失败 | key 没填 / 填错站点；回 §2 检查（只查非空） |
-| `validate` 出现 private core imports | 说明装机的是旧版；按 §3 重装 1.2.0 |
+| `validate` 出现 private core imports | 说明装机的是旧版；按 §3 重装 1.3.0 |
 
 ## 7. 更新 / 卸载
 
@@ -121,13 +124,13 @@ hermes plugins remove agnes
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
-| `__init__.py` | 6975 | `97fb39a2f4ffd097cb78a068f7f5235cddbe3512393133b32ed609c4b650f262` |
-| `plugin.yaml` | 937 | `ccca5dc659483ccd3ca01487cadff030746dd2af49d9e5e03817ec6f3162d441` |
-| `README.md` | 1291 | `cd82dc38ea689e05bc2398ebf598b4b0f9c5b3ec4bec1ac1c67eee3f69fab10b` |
+| `__init__.py` | 6999 | `030795e87eb7ea8ab894ac4f16d52fe18d7f454a791d7832cb359b80089c73d3` |
+| `plugin.yaml` | 761 | `deb5d77d85568d97b212ceec35779f4fc9108587a7a3acd0f6180de52dfbc0e4` |
+| `README.md` | 1349 | `8514f96b83f8e6208202f034685349c1755d203b0f97289f58fe595a111f4d69` |
 | `LICENSE` | 1072 | `fabba658a257662ac24e4dcd12ef5aa7fe947b81595098efd6f88242dc730de9` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 3228 | `3e515633a918fde2328ad7b7dbaa27c594f3743670a8642047ea53be9591da97` |
+| `AGENTS.md` | 3418 | `c8d2aa00642ba03c6b9b169025bbecf7a420f9169807998d5bc80b1bc5dff945` |
 
 自查（可选）：
 

@@ -1,7 +1,7 @@
 """Agnes AI (Sapiens AI) provider profiles — 国际站 + 国内站，一个插件两个 provider。
 
-形态照 Hermes 内置的 ``plugins/model-providers/opencode-zen``：一个文件 ``register_provider()``
-两次，选择器里就是两个**并列条目**（Hermes 没有 variant / sub-provider 概念）。
+形态改用 Python 插件 SDK：一个文件 ``plugin.model_provider()`` 两次，选择器里就是两个**并列条目**
+（Hermes 没有 variant / sub-provider 概念）。
 
     provider      base_url                          env var
     ------------  --------------------------------  -------------------
@@ -36,8 +36,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Tuple
 
-from providers import register_provider
-from providers.base import ProviderProfile
+from hermes_sdk import Plugin
+from hermes_sdk.providers import ProviderProfile
 
 # ── 两家共享的数据（一处维护，两个 provider 都用）─────────────────────
 FALLBACK_MODELS: Tuple[str, ...] = (
@@ -134,5 +134,6 @@ agnes_cn = AgnesProfile(
     model_capabilities=_model_capabilities(),
 )
 
-register_provider(agnes_intl)
-register_provider(agnes_cn)
+plugin = Plugin()
+plugin.model_provider(lambda services: agnes_intl)
+plugin.model_provider(lambda services: agnes_cn)

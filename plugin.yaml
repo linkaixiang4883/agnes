@@ -1,11 +1,9 @@
 name: agnes
 kind: model-provider
-version: 1.2.0
-description: "Agnes AI (Sapiens AI) — 国际站 + 国内站，一个插件两个 provider：agnes（apihub.agnes-ai.com，AGNES_API_KEY）与 agnes-cn（api.agnes-ai.cn，AGNES_CN_API_KEY）。两家模型一致：agnes-3.0-flash / agnes-2.5-flash（512K ctx，免费）+ agnes-2.5-pro（1M ctx，reasoning）。OpenAI 兼容，支持 vision、tool calling 与 thinking 模式。"
+version: 1.3.0
+description: "Agnes AI (Sapiens AI) — 国际站 + 国内站，一个插件两个 provider：agnes（apihub.agnes-ai.com，AGNES_API_KEY）与 agnes-cn（api.agnes-ai.cn，AGNES_CN_API_KEY）。两家模型一致：agnes-3.1-flash（1M ctx，限量）/ agnes-3.0-flash / agnes-2.5-flash（512K ctx，免费）+ agnes-2.5-pro（1M ctx，reasoning）。OpenAI 兼容，支持 vision、tool calling 与 thinking 模式。"
 author: user
 license: MIT
-# 形态照内置 plugins/model-providers/opencode-zen：一个 __init__.py 里 register_provider() 两次，
-# 选择器里就是两个并列条目（Hermes 没有 variant / 子选择概念）。两家差异仅在 base_url / key / 名称别名。
-# 1.1.1 起改用正式面 ProviderProfile.static_models / provider_overlay（v0.23.1+），
-# 不再 import hermes_cli 私有模块，也不再写核心 dict；validate 不再报 private core imports。
-requires_hermes: ">=0.23.1"
+# 一个插件两个 provider（国际站 agnes / 国内站 agnes-cn；Hermes 没有 variant 概念）。
+# 2027-01-02 迁 Python 插件 SDK：Plugin() + plugin.model_provider() 两次；两家差异仅在 base_url / key / 名称别名。
+requires_hermes: ">=1.1.0"
